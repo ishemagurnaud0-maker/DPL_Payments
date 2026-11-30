@@ -23,7 +23,7 @@ func main() {
 		w.Write([]byte(`{"status": "ok"}` + "\n"))
 	})
 
-    srv := http.Server{
+    srv := &http.Server{
 		Addr: ":8085",
 		Handler: mux,
 		ReadHeaderTimeout: 5 * time.Second,
