@@ -18,7 +18,7 @@ func main() {
 	mux:= http.NewServeMux()
 
 	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, r *http.Request) {
-		logger.Info("Health check", "remote", "Wallet Service healthy")
+		logger.Info("Health check", "remote", r.RemoteAddr, "status", "Wallet Service healthy")
 		w.Header().Set("Content-Type", "application/json")
 		w.Write([]byte(`{"status": "ok"}` + "\n"))
 	})
@@ -26,7 +26,10 @@ func main() {
     srv := http.Server{
 		Addr: ":8085",
 		Handler: mux,
-		ReadHeaderTimeout: 5 + time.Second,
+		ReadHeaderTimeout: 5 * time.Second,
+		ReadTimeout: 10 * time.Second,
+		WriteTimeout: 15 * time.Second,
+		IdleTimeout: 60 * time.Second,
 	}
 
      // Server Gracefull shutdown
