@@ -13,12 +13,12 @@ import (
 
 func main() {
 	// The standard logger for the wallet service
-	logger := slog.New(slog.NewTextHandler(os.Stdout,nil))
+	logger := slog.New(slog.NewTextHandler(os.Stdout, nil))
 
 	mux:= http.NewServeMux()
 
 	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, r *http.Request) {
-		logger.Info("Health check", "remote", r.RemoteAddr, "status", "Wallet Service healthy")
+		logger.Info("Health check", "remote", r.RemoteAddr, "status", 200)
 		w.Header().Set("Content-Type", "application/json")
 		w.Write([]byte(`{"status": "ok"}` + "\n"))
 	})
@@ -38,9 +38,9 @@ func main() {
 	defer stop()
 
 	go func() {
-		logger.Info("wallet service listening on", "addr", srv.Addr)
+		logger.Info("Wallet service listening on", "addr", srv.Addr)
 		if err := srv.ListenAndServe(); err!= nil && !errors.Is(err, http.ErrServerClosed) {
-			logger.Error("server failed", "err", err)
+			logger.Error("Server failed", "err", err)
 			os.Exit(1)
 		}
 	}()
