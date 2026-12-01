@@ -94,10 +94,24 @@ BEGIN
 
 
 
---    CREATE FUNCTION forbid_ledger_changes() RETURNS trigger 
---    LANGUAGE plpgsql AS $$
---    BEGIN 
---        RAISE E
+   CREATE FUNCTION forbid_ledger_changes() RETURNS trigger 
+    LANGUAGE plpgsql AS $$
+    BEGIN 
+       RAISE EXCEPTION '% is append-only, past a reversing transaction instead', TG_TABLE_NAME
+          USING ERRCODE = 'restrict-violation';
+       END;
+       $$;
+
+
+    CREATE TRIGGER transactions_append_only
+      BEFORE UPDATE OR DELETE ON transactions  
+      FOR EACH ROW EXECUTE FUNCTION forbid_ledger_changed();
+
+
+   -- Balances are derived from entries never stored
+
+           
+
 
 
 
