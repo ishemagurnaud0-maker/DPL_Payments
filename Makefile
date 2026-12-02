@@ -1,5 +1,5 @@
 # Database migrations.
-SERVICE ?= wallet
+SERVICE ?= wallets
 
 # Check if required environment variables are set
 ifeq ($(POSTGRES_USER),)
