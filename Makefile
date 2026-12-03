@@ -10,7 +10,7 @@ ifeq ($(POSTGRES_PASSWORD),)
 $(error Set POSTGRES_PASSWORD in your environment or .env)
 endif
 
-DB_URL  ?= postgres://$(POSTGRES_USER):$(POSTGRES_PASSWORD)@localhost:5433/$(WALLET_SERVICE)?sslmode=disable
+DB_URL ?= postgres://$(POSTGRES_USER):$(POSTGRES_PASSWORD)@localhost:5433/$(WALLET_SERVICE)?sslmode=disable
 MIGRATE_WALLETS := migrate -path database/$(WALLET_SERVICE)/migrations -database "$(DB_URL)"
 
 .PHONY: migrate-up migrate-down migrate-version migrate-new
@@ -21,8 +21,8 @@ migrate-wallets-up:
 migrate-wallets-down:
 	@$(MIGRATE_WALLETS) down 1
 
-migrate-version:
-	@$(MIGRATE) version
+migrate-wallets-version:
+	@$(MIGRATE_WALLETS) version
 
 migrate-new:
 	@test -n "$(name)" || (echo "usage: make migrate-new name=add_something" && exit 1)

@@ -95,7 +95,7 @@ BEGIN
 
 
 
-   CREATE FUNCTION forbid_ledger_changes() RETURNS trigger 
+   CREATE FUNCTION forbid_ledger_changed() RETURNS trigger 
     LANGUAGE plpgsql AS $$
     BEGIN 
        RAISE EXCEPTION '% is append-only, past a reversing transaction instead', TG_TABLE_NAME
