@@ -1,4 +1,4 @@
-# Database migrations.
+# Wallet Database migrations.
 WALLET_SERVICE ?= wallets
 
 # Check if required environment variables are set
@@ -27,3 +27,13 @@ migrate-wallets-version:
 migrate-new:
 	@test -n "$(name)" || (echo "usage: make migrate-new name=add_something" && exit 1)
 	migrate create -ext sql -dir database/$(SERVICE)/migrations -seq $(name)
+
+
+
+# Transfers Databases Migrations2
+
+
+
+
+
+
