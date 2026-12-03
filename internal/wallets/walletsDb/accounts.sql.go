@@ -8,7 +8,6 @@ package walletsDb
 import (
 	"context"
 
-	google_uuid "github.com/google.uuid"
 	"github.com/google/uuid"
 )
 
@@ -20,10 +19,10 @@ RETURNING id, owner_id, name, currency, normal_balance, created_at
 `
 
 type CreateAccountParams struct {
-	OwnerID       *google_uuid.UUID `json:"owner_id"`
-	Name          string            `json:"name"`
-	Currency      string            `json:"currency"`
-	NormalBalance EntryDirection    `json:"normal_balance"`
+	OwnerID       *uuid.UUID     `json:"owner_id"`
+	Name          string         `json:"name"`
+	Currency      string         `json:"currency"`
+	NormalBalance EntryDirection `json:"normal_balance"`
 }
 
 func (q *Queries) CreateAccount(ctx context.Context, arg CreateAccountParams) (Account, error) {
