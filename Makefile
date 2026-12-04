@@ -39,7 +39,7 @@ migrate-new:
 
 # Formatting and Linting
 
-.PHONY: fmt lint check fmt-check test
+.PHONY: fmt lint lint-fix check fmt-check test
 
 # Apply formatting (gofmt, goimports, gofumpt as configured in .golangci.yml)
 fmt:
@@ -48,6 +48,9 @@ fmt:
 # Run linters (go vet and staticcheck are included)
 lint:
 	golangci-lint run ./...
+
+lint-fix:
+	golangci-lint run --fix ./...
 
 # One command: format first, then lint
 check: fmt lint
