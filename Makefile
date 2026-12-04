@@ -1,5 +1,5 @@
-# Database migrations.
-SERVICE ?= wallet
+# Wallet Database migrations.
+WALLET_SERVICE ?= wallets
 
 # Check if required environment variables are set
 ifeq ($(POSTGRES_USER),)
@@ -10,20 +10,30 @@ ifeq ($(POSTGRES_PASSWORD),)
 $(error Set POSTGRES_PASSWORD in your environment or .env)
 endif
 
-DB_URL  ?= postgres://$(POSTGRES_USER):$(POSTGRES_PASSWORD)@localhost:5433/$(SERVICE)?sslmode=disable
-MIGRATE := migrate -path database/$(SERVICE)/migrations -database "$(DB_URL)"
+DB_URL ?= postgres://$(POSTGRES_USER):$(POSTGRES_PASSWORD)@localhost:5433/$(WALLET_SERVICE)?sslmode=disable
+MIGRATE_WALLETS := migrate -path database/$(WALLET_SERVICE)/migrations -database "$(DB_URL)"
 
 .PHONY: migrate-up migrate-down migrate-version migrate-new
 
-migrate-up:
-	@$(MIGRATE) up 
+migrate-wallets-up:
+	@$(MIGRATE_WALLETS) up 
 
-migrate-down:
-	@$(MIGRATE) down 1
+migrate-wallets-down:
+	@$(MIGRATE_WALLETS) down 1
 
-migrate-version:
-	@$(MIGRATE) version
+migrate-wallets-version:
+	@$(MIGRATE_WALLETS) version
 
 migrate-new:
 	@test -n "$(name)" || (echo "usage: make migrate-new name=add_something" && exit 1)
 	migrate create -ext sql -dir database/$(SERVICE)/migrations -seq $(name)
+
+
+
+# Transfers Databases Migrations2
+
+
+
+
+
+
