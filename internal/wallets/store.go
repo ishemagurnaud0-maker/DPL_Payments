@@ -17,6 +17,7 @@ type (
 	Account        = walletsDb.Account
 	AccountBalance = walletsDb.AccountBalance
 	Entry          = walletsDb.Entry
+	NewEntry       = walletsDb.CreateEntryParams
 	NewAccount     = walletsDb.CreateAccountParams
 	Direction      = walletsDb.EntryDirection
 )
@@ -89,4 +90,14 @@ func (s *Store) ListEntriesByAccount(ctx context.Context, accountID uuid.UUID, b
 		return nil, fmt.Errorf("list entries by account: failed, %w", err)
 	}
 	return entries, nil
+}
+
+
+func (s *Store) CreateEntry(ctx context.Context, new_entry_args NewEntry) (Entry, error) {
+	new_entry, err := s.q.CreateEntry(ctx, new_entry_args)
+	if err != nil {
+		return Entry{}, fmt.Errorf("create entry: failed, %w", err)
+	}
+
+	return new_entry, nil
 }
