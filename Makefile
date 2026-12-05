@@ -30,7 +30,40 @@ migrate-new:
 
 
 
-# Transfers Databases Migrations2
+# Transfers Databases Migrations
+
+
+
+
+
+
+# Formatting and Linting
+
+.PHONY: fmt lint lint-fix check fmt-check test
+
+# Apply formatting (gofmt, goimports, gofumpt as configured in .golangci.yml)
+fmt:
+	golangci-lint fmt ./...
+
+# Run linters (go vet and staticcheck are included)
+lint:
+	golangci-lint run ./...
+
+lint-fix:
+	golangci-lint run --fix ./...
+
+# One command: format first, then lint
+check: fmt lint
+
+# For CI: fail if anything is unformatted, without changing files
+fmt-check:
+	golangci-lint fmt --diff ./...
+
+# Optional: add tests to the same flow
+test:
+	go test -race ./...
+
+all: check test
 
 
 
