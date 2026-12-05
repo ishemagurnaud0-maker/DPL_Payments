@@ -46,6 +46,20 @@ func (q *Queries) CreateEntry(ctx context.Context, arg CreateEntryParams) (Entry
 	return i, err
 }
 
+const createTransaction = `-- name: CreateTransaction :one
+
+INSERT INTO transactions(description)
+VALUES ($1)
+RETURNING id, description, created_at
+`
+
+func (q *Queries) CreateTransaction(ctx context.Context, description string) (Transaction, error) {
+	row := q.db.QueryRow(ctx, createTransaction, description)
+	var i Transaction
+	err := row.Scan(&i.ID, &i.Description, &i.CreatedAt)
+	return i, err
+}
+
 const listEntriesByAccount = `-- name: ListEntriesByAccount :many
 SELECT id, transaction_id, account_id, direction, amount, currency, created_at FROM  entries 
 WHERE account_id = $1

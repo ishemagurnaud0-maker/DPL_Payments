@@ -1,5 +1,5 @@
 
--- Name : CreateTransaction :one
+-- name: CreateTransaction :one
 
 INSERT INTO transactions(description)
 VALUES ($1)
