@@ -1,3 +1,6 @@
+-include .env
+export
+
 # Wallet Database migrations.
 WALLET_SERVICE ?= wallets
 
