@@ -92,7 +92,6 @@ func (s *Store) ListEntriesByAccount(ctx context.Context, accountID uuid.UUID, b
 	return entries, nil
 }
 
-
 func (s *Store) CreateEntry(ctx context.Context, new_entry_args NewEntry) (Entry, error) {
 	new_entry, err := s.q.CreateEntry(ctx, new_entry_args)
 	if err != nil {

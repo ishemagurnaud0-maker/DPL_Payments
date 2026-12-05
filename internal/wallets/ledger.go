@@ -2,7 +2,7 @@ package wallet
 
 import (
 	"context"
-    "fmt"
+	"fmt"
 	"github.com/google/uuid"
 	"github.com/ishemagurnaud0-maker/DPL-Payments/internal/wallets/walletsDb"
 )
@@ -16,17 +16,16 @@ type Posting struct {
 	Currency  string
 }
 
-
 type NewTransaction struct {
-	Description  string
-	Postings     []Posting
+	Description string
+	Postings    []Posting
 }
 
 // A transaction is a posted journal entry, together with its entries.
 
 type Transaction struct {
 	walletsDb.Transaction
-	Entries   []Entry   `json:"entries"`
+	Entries []Entry `json:"entries"`
 }
 
 func (s *Store) inTx(ctx context.Context, fn func(q *walletsDb.Queries) error) error {
@@ -34,7 +33,7 @@ func (s *Store) inTx(ctx context.Context, fn func(q *walletsDb.Queries) error) e
 	if err != nil {
 		return fmt.Errorf("begin: %w", err)
 	}
-	defer tx.Rollback(ctx)
+	defer func() { _ = tx.Rollback(ctx) }()
 
 	if err := fn(s.q.WithTx(tx)); err != nil {
 		return err
@@ -70,14 +69,13 @@ func (s *Store) PostTransaction(ctx context.Context, newTx NewTransaction) (Tran
 				return fmt.Errorf("insert entry: %w", err)
 			}
 			posted.Entries = append(posted.Entries, entry)
-		} 
+		}
 		return nil
 	})
-	
+
 	if err != nil {
 		return Transaction{}, fmt.Errorf("post transaction: %w", err)
 	}
 
 	return posted, nil
 }
-
