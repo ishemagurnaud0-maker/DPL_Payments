@@ -63,7 +63,7 @@ func main() {
 	})
 
 	srv := &http.Server{
-		Addr:              ":8085",
+		Addr:              ":8081",
 		Handler:           mux,
 		ReadHeaderTimeout: 5 * time.Second,
 		ReadTimeout:       10 * time.Second,
