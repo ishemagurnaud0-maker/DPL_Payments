@@ -5,7 +5,7 @@ import (
 	"os"
 	"testing"
 
-	"github.com/google/uuid"
+	
 	"github.com/ishemagurnaud0-maker/DPL-Payments/internal/platform/postgres"
 	wallet "github.com/ishemagurnaud0-maker/DPL-Payments/internal/wallets"
 )
@@ -35,7 +35,7 @@ var newAccount = wallet.NewAccount{
 	
 }
 
-func TestCreateAccount(t *testing.T) (uuid.UUID, error) {
+func TestCreateAccount(t *testing.T) {
 	t.Helper()
 	store,err := newStore(t)
     if err != nil {
@@ -47,8 +47,5 @@ func TestCreateAccount(t *testing.T) (uuid.UUID, error) {
 		t.Fatalf("failed to create account: %v", err)
 	}
 
-	t.Logf("Created account: %v", newAcc)
-	
-
-	return newAcc.ID, nil
+	t.Logf("Created account id: %v", newAcc.ID)
 }
