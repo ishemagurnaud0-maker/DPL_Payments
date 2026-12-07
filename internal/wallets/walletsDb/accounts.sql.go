@@ -13,25 +13,19 @@ import (
 
 const createAccount = `-- name: CreateAccount :one
 
-INSERT INTO accounts (owner_id, name, currency, normal_balance)
-VALUES ($1, $2, $3, $4)
+INSERT INTO accounts (name, currency, normal_balance)
+VALUES ($1, $2, $3)
 RETURNING id, owner_id, name, currency, normal_balance, created_at
 `
 
 type CreateAccountParams struct {
-	OwnerID       *uuid.UUID     `json:"owner_id"`
 	Name          string         `json:"name"`
 	Currency      string         `json:"currency"`
 	NormalBalance EntryDirection `json:"normal_balance"`
 }
 
 func (q *Queries) CreateAccount(ctx context.Context, arg CreateAccountParams) (Account, error) {
-	row := q.db.QueryRow(ctx, createAccount,
-		arg.OwnerID,
-		arg.Name,
-		arg.Currency,
-		arg.NormalBalance,
-	)
+	row := q.db.QueryRow(ctx, createAccount, arg.Name, arg.Currency, arg.NormalBalance)
 	var i Account
 	err := row.Scan(
 		&i.ID,
