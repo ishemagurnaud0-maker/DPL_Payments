@@ -13,7 +13,7 @@ import (
 
 func newStore(t *testing.T) (*wallet.Store, error) {
 	t.Helper()
-	dsn := os.Getenv("WALLETS_TEST_DATABASE_URL")
+	dsn := os.Getenv("WALLETS_DATABASE_TEST_URL")
 	if dsn == "" {
 		t.Skip("WALLETS_TEST_DATABASE_URL is not set, skipping integration test")
 	}
