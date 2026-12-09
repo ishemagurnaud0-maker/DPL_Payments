@@ -10,4 +10,4 @@ CREATE DATABASE transfers;
 
 CREATE DATABASE wallets_test;
 CREATE DATABASE auth_tests;
-CREATE DATABASES transfers_tests;
+CREATE DATABASE transfers_tests;

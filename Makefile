@@ -69,6 +69,11 @@ test:
 all: check test
 
 
+# Database verification using docker for the pre built postgres image
+database-check:
+	docker compose exec postgres psql -U dpl_engineer -d postgres -c '\l'
+
+
 
 
 
