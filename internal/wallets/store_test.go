@@ -13,9 +13,10 @@ import (
 
 func newStore(t *testing.T) (*wallet.Store, error) {
 	t.Helper()
-	dsn := os.Getenv("WALLETS_DATABASE_TEST_URL")
+
+	dsn := os.Getenv("TEST_WALLETS_DATABASE_URL")
 	if dsn == "" {
-		t.Skip("WALLETS_TEST_DATABASE_URL is not set, skipping integration test")
+		t.Skip("TEST_WALLETS_DATABASE_URL is not set, skipping integration test")
 	}
 	
 	pool, err := postgres.NewPool(context.Background(), dsn)
@@ -42,7 +43,7 @@ func TestCreateAccount(t *testing.T) {
 		t.Fatalf("failed to create store: %v", err)
 	}
 
-	newAcc, err := store.CreateAccount(context.Background(),newAccount)
+	newAcc, err := store.CreateAccount(context.Background(), newAccount)
 	if err != nil {
 		t.Fatalf("failed to create account: %v", err)
 	}
