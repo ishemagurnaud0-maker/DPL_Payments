@@ -4,7 +4,8 @@ import (
 	"context"
 	"os"
 	"testing"
-    "github.com/google/uuid"
+
+	"github.com/google/uuid"
 	"github.com/ishemagurnaud0-maker/DPL-Payments/internal/platform/postgres"
 	wallet "github.com/ishemagurnaud0-maker/DPL-Payments/internal/wallets"
 )
@@ -35,7 +36,7 @@ var newAccount = wallet.NewAccount{
 	
 }
 
-func TestCreateAccount(t *testing.T, store *wallet.Store) {
+func TestCreateAccount(t *testing.T, store *wallet.Store) uuid.UUID {
 	t.Helper()
 
 	newAcc, err := store.CreateAccount(context.Background(), newAccount)
@@ -44,6 +45,7 @@ func TestCreateAccount(t *testing.T, store *wallet.Store) {
 	}
 
 	t.Logf("Created account id: %v", newAcc.ID)
+	return newAcc.ID
 }
 
 
@@ -58,4 +60,15 @@ func TestGetBalance(t *testing.T, id uuid.UUID, store *wallet.Store) int64 {
 	return bal.Balance
 }
 
+
+func TestPostTransactions(t *testing.T) {
+	t.Parallel()
+	s,_ := newStore(t)
+	bank := TestCreateAccount(t, s)
+	alice := TestCreateAccount(t, s)
+
+
+}
+
+ 
 
