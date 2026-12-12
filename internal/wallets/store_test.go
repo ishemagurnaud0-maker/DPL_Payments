@@ -128,6 +128,18 @@ func TestPostTransactionRejectsUnbalanced(t *testing.T) {
 }
 
 
+func TestAccountNotFound(t *testing.T) {
+	t.Parallel()
+    s,_ := newStore(t)
 
+	var ishema uuid.UUID
+
+	_, err := s.GetAccount(t.Context(), ishema)
+	if !errors.Is(err, wallet.ErrAccountNotFound) {
+		t.Fatalf("never got the expected error: %v", err)
+	}
+
+	t.Logf("expected error message: %v", wallet.ErrAccountNotFound)
+}
  
 
