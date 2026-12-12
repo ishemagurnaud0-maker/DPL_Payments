@@ -75,6 +75,21 @@ database-check:
 
 
 
+.PHONY: generate test
+
+generate:
+	@sqlc generate
+
+# Integration tests are going to use the local Docker Postgres.
+
+test:
+	@go test -count=1 $(TESTFLAGS) ./...
+
+
+
+
+
+
 
 
 
