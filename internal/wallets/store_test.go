@@ -31,7 +31,7 @@ func newStore(t *testing.T) (*wallet.Store, error) {
 //newAccount creates a new RWF account for testing purposes
 
 
-func TestCreateAccount(t *testing.T, store *wallet.Store, direction wallet.Direction, name string) uuid.UUID {
+func CreateAccount(t *testing.T, store *wallet.Store, direction wallet.Direction, name string) uuid.UUID {
 	t.Helper()
     
 	newAcc, err := store.CreateAccount(context.Background(), wallet.NewAccount{
@@ -48,7 +48,7 @@ func TestCreateAccount(t *testing.T, store *wallet.Store, direction wallet.Direc
 }
 
 
-func TestGetBalance(t *testing.T, id uuid.UUID, store *wallet.Store) int64 {
+func Balance(t *testing.T, id uuid.UUID, store *wallet.Store) int64 {
 	t.Helper()
 
 	bal, err := store.GetAccountBalance(t.Context(), id)
@@ -63,8 +63,8 @@ func TestGetBalance(t *testing.T, id uuid.UUID, store *wallet.Store) int64 {
 func TestPostTransactions(t *testing.T) {
 	t.Parallel()
 	s,_ := newStore(t)
-	bank := TestCreateAccount(t, s, wallet.Debit, "bank")
-	alice := TestCreateAccount(t, s, wallet.Credit, "alice")
+	bank := CreateAccount(t, s, wallet.Debit, "bank")
+	alice := CreateAccount(t, s, wallet.Credit, "alice")
 
 	tx, err := s.PostTransaction(t.Context(), wallet.NewTransaction{
 		Description: "Alice deposits 50,000RWF",
@@ -79,7 +79,7 @@ func TestPostTransactions(t *testing.T) {
 	}
 
    
-	if got := TestGetBalance(t, alice, s); got != 50000 {
+	if got := Balance(t, alice, s); got != 50000 {
 		t.Errorf("Bank balance not adding up: %d", got)
 	}
 
