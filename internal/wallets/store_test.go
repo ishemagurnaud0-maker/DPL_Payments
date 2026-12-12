@@ -84,6 +84,12 @@ func TestPostTransactions(t *testing.T) {
 	}
 
 	entries, err := s.ListEntriesByAccount(t.Context(), alice, 0, 10)
+	if err != nil {
+		t.Fatalf("failed to list entries: %v", err)
+	}
+	if len(entries) != 1 || entries[0].TransactionID != tx.ID {
+		t.Errorf("alice has %d entries, want 1 in transaction %s", len(entries), tx.ID)
+	}
 
 
 }

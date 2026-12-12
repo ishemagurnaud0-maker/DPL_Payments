@@ -66,7 +66,7 @@ func (s *Store) PostTransaction(ctx context.Context, newTx NewTransaction) (Tran
 				Currency:      p.Currency,
 			})
 			if err != nil {
-				return fmt.Errorf("insert entry: %w", err)
+				return fmt.Errorf("create entry: %w", err)
 			}
 			posted.Entries = append(posted.Entries, entry)
 		}
