@@ -28,18 +28,17 @@ func newStore(t *testing.T) (*wallet.Store, error) {
 
 }
 
-//newAccount creates a new USD account for testing purposes
-var newAccount = wallet.NewAccount{
-	Name:	 "Test Account",
-	Currency: "USD",
-	NormalBalance: "debit",
-	
-}
+//newAccount creates a new RWF account for testing purposes
 
-func TestCreateAccount(t *testing.T, store *wallet.Store) uuid.UUID {
+
+func TestCreateAccount(t *testing.T, store *wallet.Store, direction wallet.Direction, name string) uuid.UUID {
 	t.Helper()
-
-	newAcc, err := store.CreateAccount(context.Background(), newAccount)
+    
+	newAcc, err := store.CreateAccount(context.Background(), wallet.NewAccount{
+		Name: name,
+		Currency: "RWF",
+		NormalBalance: direction,
+	})
 	if err != nil {
 		t.Fatalf("failed to create account: %v", err)
 	}
@@ -64,8 +63,27 @@ func TestGetBalance(t *testing.T, id uuid.UUID, store *wallet.Store) int64 {
 func TestPostTransactions(t *testing.T) {
 	t.Parallel()
 	s,_ := newStore(t)
-	bank := TestCreateAccount(t, s)
-	alice := TestCreateAccount(t, s)
+	bank := TestCreateAccount(t, s, wallet.Debit, "bank")
+	alice := TestCreateAccount(t, s, wallet.Credit, "alice")
+
+	tx, err := s.PostTransaction(t.Context(), wallet.NewTransaction{
+		Description: "Alice deposits 50,000RWF",
+		Postings: []wallet.Posting{
+			{AccountID: bank, Direction: wallet.Debit, Amount: 50000, Currency: "RWF"},
+			{AccountID: alice, Direction: wallet.Credit, Amount: 50000, Currency: "RWF"},
+		},
+	})
+
+	if err != nil {
+		t.Fatalf("failed to create a new transaction: %v", err)
+	}
+
+   
+	if got := TestGetBalance(t, alice, s); got != 50000 {
+		t.Errorf("Bank balance not adding up: %d", got)
+	}
+
+	entries, err := s.ListEntriesByAccount(t.Context(), alice, 0, 10)
 
 
 }
