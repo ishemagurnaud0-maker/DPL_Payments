@@ -2,9 +2,11 @@ package config
 
 import (
 	"errors"
-	"slices"
-	"strings"
 	"fmt"
+	"slices"
+	"strconv"
+	"strings"
+	"time"
 )
 
 // Struct Env reads from the environment variables. It doesn't stop at the first problem:
@@ -96,3 +98,16 @@ func Parse[T any] (e *Env, key string, def T, parse func(string) (T, error)) T {
 	}
 	return x
 }
+
+// Int returns the value as a whole number or a def if not set
+func (e *Env) Int(key string, def int) int {
+	return Parse(e, key, def, strconv.Atoi)
+}
+
+// Duration returns the variable as a duration such as 5s 130ms or def if not set
+
+func (e *Env) Duration(key string, def time.Duration) time.Duration {
+	return Parse(e, key, def, time.ParseDuration)
+}
+
+
