@@ -79,3 +79,20 @@ func (e *Env) OneOf(key, def string, allowed ...string) string {
 	
 	return value
 }
+
+
+// Parse returns the variable converted by parse or def if it is unset. A 
+// value that doesn't parse is recorded 
+
+func Parse[T any] (e *Env, key string, def T, parse func(string) (T, error)) T {
+	v, ok := e.Get(key)
+	if !ok {
+		return def
+	}
+	x, err := parse(v)
+	if err != nil {
+		e.Invalid(key, fmt.Sprintf("invalid value %q", v))
+		return def
+	}
+	return x
+}
