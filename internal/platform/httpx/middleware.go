@@ -18,3 +18,17 @@ func Chain(h http.Handler, mw ...Middleware) http.Handler {
 
 
 
+type statusRecorder struct {
+	http.ResponseWriter
+	status int
+	bytes int
+}
+
+
+func (r *statusRecorder) WriteHeader(status int) {
+	if r.status == 0 {
+		r.status = status
+	}
+
+	r.ResponseWriter.WriteHeader(status)
+}	
