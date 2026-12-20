@@ -33,6 +33,9 @@ func New(w io.Writer, o Options) *slog.Logger {
 	)
 }
 
+
+
+
 func shortTime(groups []string, a slog.Attr) slog.Attr {
 	if a.Key == slog.TimeKey && len(groups) == 0 {
 		a.Value = slog.StringValue(a.Value.Time().Format("15:04:05.000"))
