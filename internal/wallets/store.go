@@ -8,6 +8,7 @@ import (
 	"math"
 
 	"github.com/google/uuid"
+	"github.com/ishemagurnaud0-maker/DPL-Payments/internal/platform/apperrors"
 	"github.com/ishemagurnaud0-maker/DPL-Payments/internal/wallets/walletsDb"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -28,7 +29,7 @@ const (
 )
 
 // ErrAccountNotFound is returned when an account does not exist
-var ErrAccountNotFound = errors.New("wallet: account not found")
+var ErrAccountNotFound = fmt.Errorf("Account %w", apperrors.ErrNotFound)
 
 type Store struct {
 	pool *pgxpool.Pool
