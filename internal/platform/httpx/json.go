@@ -7,6 +7,8 @@ import (
 	"io"
 	"net/http"
 	"strings"
+	"log/slog"
+	"runtime/debug"
 )
 
 
@@ -79,3 +81,28 @@ func decodeError(err error) error {
 } 
 
 
+func Recover(logger *slog.Logger) Middleware {
+	return func(next http.Handler) http.Handler {
+		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			defer func() {
+				v := recover()
+				if v == nil {
+					return 
+				}
+				if v == http.ErrAbortHandler {
+					panic(v)
+				}
+				logger.ErrorContext(r.Context(), "panic recovered", "panic", v, "stack", string(debug.Stack()))
+
+				writeError(w, r, http.StatusInternalServerError, errorDetail{
+					Code:    "internal",
+					Message: "internal server error",
+				})
+
+			}()
+
+			next.ServeHTTP(w, r)
+		})
+
+	}
+}
