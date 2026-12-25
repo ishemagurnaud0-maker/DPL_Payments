@@ -8,6 +8,7 @@ import (
 	"math"
 
 	"github.com/google/uuid"
+	"github.com/ishemagurnaud0-maker/DPL-Payments/internal/platform/apperrors"
 	"github.com/ishemagurnaud0-maker/DPL-Payments/internal/wallets/walletsDb"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"

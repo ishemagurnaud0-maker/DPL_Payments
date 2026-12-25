@@ -2,7 +2,8 @@ package main
 
 import (
 	"context"
-	"errors"
+	
+	"fmt"
 	"log/slog"
 	"net/http"
 	"os"
@@ -11,21 +12,42 @@ import (
 	"time"
 	"errors"
 
+	"github.com/ishemagurnaud0-maker/DPL-Payments/internal/platform/config"
+	"github.com/ishemagurnaud0-maker/DPL-Payments/internal/platform/logging"
 	"github.com/ishemagurnaud0-maker/DPL-Payments/internal/platform/postgres"
 )
 
+var version = "dev"
+
 func main() {
-	// The standard logger for the wallet service
-	logger := slog.New(slog.NewTextHandler(os.Stdout, nil))
+	// loading environment variables
+	cfg, err := loadConfig(config.New(os.LookupEnv))
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "wallet service:", err)
+		os.Exit(2)
+	}
+
+	// logger 
+
+	logger := logging.New(os.Stdout, logging.Options{
+		Service: "Wallet service",
+		Version: version,
+		Level: cfg.LogLevel,
+		Format: cfg.LogFormat,
+	})
+
+	slog.SetDefault(logger)
+	logger.Info("starting", "env", cfg.Env, "log_level", cfg.LogLevel.String())
+
 
 	// Database connection pool for the wallet service
-    dsn := os.Getenv("WALLETS_DATABASE_URL")
+    dsn := cfg.DatabaseURL
 	if dsn == "" {
-		logger.Error("WALLET_DATABASE_URL is not set")
+		logger.Error("WALLETS_DATABASE_URL is not set")
 		os.Exit(1)
 	}
 
-	pool, err := postgres.NewPool(context.Background(), dsn)
+	pool, err := postgres.NewPool(context.Background(), cfg.DatabaseURL, int32(cfg.DBMaxConns))
 	if err != nil {
 		logger.Error("failed to create database connection pool", "err", err)
 		os.Exit(1)
@@ -63,7 +85,7 @@ func main() {
 		}
 	})
 
-	})
+	
 
 	mux.HandleFunc("GET /readyz", func(w http.ResponseWriter, r *http.Request) {
 		ctx, cancel := context.WithTimeout(r.Context(), 2 * time.Second)
@@ -85,7 +107,7 @@ func main() {
 	})
 
 	srv := &http.Server{
-		Addr:              ":8081",
+		Addr:              cfg.HTTPAddr,
 		Handler:           mux,
 		ReadHeaderTimeout: 5 * time.Second,
 		ReadTimeout:       10 * time.Second,
