@@ -39,7 +39,7 @@ func (e *Env) Invalid(key string, problem string) {
 	e.problems = append(e.problems, key+": "+problem )
 }
 
-// Err returns nil when each variable is valid. Otherwise it returns a single 
+// Err returns nil when each variable is valid. Otherwise ut returns a single 
 // error that lists every problem , one per line
 func (e *Env) Err() error {
 	if len(e.problems) == 0 {
