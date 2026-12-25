@@ -23,7 +23,7 @@ func main() {
 	// loading environment variables
 	cfg, err := loadConfig(config.New(os.LookupEnv))
 	if err != nil {
-		fmt.Fprintf(os.Stderr, "wallet service:", err)
+		fmt.Fprintf(os.Stderr, "wallet service: %v", err)
 		os.Exit(2)
 	}
 
