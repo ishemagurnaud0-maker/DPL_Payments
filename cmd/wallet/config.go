@@ -1,0 +1,43 @@
+package main
+
+import (
+	"log/slog"
+	"time"
+
+	"github.com/ishemagurnaud0-maker/DPL-Payments/internal/platform/config"
+	"github.com/ishemagurnaud0-maker/DPL-Payments/internal/platform/logging"
+)
+
+type Config struct {
+	Env                string
+	HTTPAddr           string
+	ShutdownTimeout    time.Duration
+	LogLevel           slog.Level
+	LogFormat          string
+	DatabaseURL        string
+	DBMaxConns         int
+}
+
+func loadConfig(env *config.Env) (Config, error) {
+	c := Config{
+		Env: env.OneOf("APP_ENV", "development", "development", "production"),
+		HTTPAddr: env.String("WALLET_HTTP_ADDR", "8001"),
+		ShutdownTimeout: env.Duration("WALLET_SHUTDOWN_TIMEOUT_DURATION", 10*time.Second),
+		LogLevel: config.Parse(env, "WALLET_LOG_LEVEL", slog.LevelInfo, logging.ParseLevel),
+		DatabaseURL: env.Required("WALLETS_DATABASE_URL"),
+		DBMaxConns: env.Int("WALLETS_MAX_DB_CONNS", 10),
+	}
+
+	format := "text"
+	if c.Env == "development" {
+		c.LogFormat = env.String("WALLETS_LOG_FORMAT", format)
+	}
+
+	c.LogFormat = env.String("WALLETS_LOG_FORMAT", "json")
+
+	if c.DBMaxConns < 1 || c.DBMaxConns > 100 {
+		env.Invalid("WALLETS_MAX_DB_CONNS", "must be between 1 and 100")
+	}
+
+	return c, env.Err()
+}

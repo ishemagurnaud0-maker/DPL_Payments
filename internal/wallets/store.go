@@ -28,7 +28,7 @@ const (
 )
 
 // ErrAccountNotFound is returned when an account does not exist
-var ErrAccountNotFound = errors.New("wallet: account not found")
+var ErrAccountNotFound = fmt.Errorf("Account %w", apperrors.ErrNotFound)
 
 type Store struct {
 	pool *pgxpool.Pool
