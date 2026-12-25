@@ -16,12 +16,13 @@ import (
 func newStore(t *testing.T) (*wallet.Store, error) {
 	t.Helper()
 
+
 	dsn := os.Getenv("TEST_WALLETS_DATABASE_URL")
 	if dsn == "" {
 		t.Skip("TEST_WALLETS_DATABASE_URL is not set, skipping integration test")
 	}
 	
-	pool, err := postgres.NewPool(context.Background(), dsn)
+	pool, err := postgres.NewPool(t.Context(), dsn, 4)
 	if err != nil {
 		t.Fatalf("failed to create database connection pool: %v", err)
 	}

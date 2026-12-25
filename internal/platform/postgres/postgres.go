@@ -10,15 +10,15 @@ import (
 
 // Creating a database connection pool for services to share resources
 
-func NewPool(ctx context.Context, dsn string) (*pgxpool.Pool, error) {
+func NewPool(ctx context.Context, dsn string, maxConns int32) (*pgxpool.Pool, error) {
 	config, err := pgxpool.ParseConfig(dsn)
 
 	if err != nil {
 		return nil, fmt.Errorf("postgres parse dsn: %w", err)
 	}
 
-	config.MinConns = 2
-	config.MaxConns = 10
+	config.MinConns = min(2, maxConns)
+	config.MaxConns = maxConns
 
 	// Connection Pool lifetime
 
