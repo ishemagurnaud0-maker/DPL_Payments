@@ -2,13 +2,13 @@ package main
 
 import (
 	"context"
-	"errors"
 	"log/slog"
 	"net/http"
 	"os"
 	"os/signal"
 	"syscall"
 	"time"
+	"errors"
 
 	"github.com/ishemagurnaud0-maker/DPL-Payments/internal/platform/postgres"
 )
