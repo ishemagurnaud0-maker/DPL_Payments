@@ -2,7 +2,8 @@ package main
 
 import (
 	"context"
-	
+
+	"errors"
 	"fmt"
 	"log/slog"
 	"net/http"
@@ -10,9 +11,9 @@ import (
 	"os/signal"
 	"syscall"
 	"time"
-	"errors"
 
 	"github.com/ishemagurnaud0-maker/DPL-Payments/internal/platform/config"
+	"github.com/ishemagurnaud0-maker/DPL-Payments/internal/platform/httpx"
 	"github.com/ishemagurnaud0-maker/DPL-Payments/internal/platform/logging"
 	"github.com/ishemagurnaud0-maker/DPL-Payments/internal/platform/postgres"
 )
@@ -59,57 +60,27 @@ func main() {
 	mux := http.NewServeMux()
 
 	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, r *http.Request) {
-		logger.Info("Health check", "remote", r.RemoteAddr, "status", 200)
-		w.Header().Set("Content-Type", "application/json")
-		if _, err := w.Write([]byte(`{"status": "ok"}` + "\n")); err != nil {
-			logger.Error("failed to write health check response", "err", err)
-		}
+		httpx.WriteJSON(w, r, http.StatusOK, map[string]string{"status": "ok"})
 	})
+
 
 	mux.HandleFunc("GET /readyz", func(w http.ResponseWriter, r *http.Request) {
 		ctx, cancel := context.WithTimeout(r.Context(), 2 * time.Second)
 		defer cancel()
-		w.Header().Set("Content-Type", "application/json")
-		if  err := pool.Ping(ctx); err != nil {
-			logger.Warn("Database not ready", "err", err)
-			w.WriteHeader(http.StatusServiceUnavailable)
-			if _, err := w.Write([]byte(`{"status": "not ready"}` + "\n")); err != nil {
-				logger.Error("failed to write ready check response", "err", err)
-			}
-		} else {
-			logger.Info("Database ready", "status", 200)
-			w.WriteHeader(http.StatusOK)
-			if _, err := w.Write([]byte(`{"status": "ready"}` + "\n")); err != nil {
-				logger.Error("failed to write ready check response", "err", err)
-			}
+		if err := pool.Ping(ctx); err != nil {
+			logger.WarnContext(ctx,"database unreachable: not ready", "err", err)
+			httpx.WriteJSON(w, r, http.StatusServiceUnavailable, map[string]string{"status": "unavailable"})
 		}
+		httpx.WriteJSON(w, r, http.StatusOK, map[string]string{"status": "ready"})
 	})
 
-	
-
-	mux.HandleFunc("GET /readyz", func(w http.ResponseWriter, r *http.Request) {
-		ctx, cancel := context.WithTimeout(r.Context(), 2 * time.Second)
-		defer cancel()
-		w.Header().Set("Content-Type", "application/json")
-		if  err := pool.Ping(ctx); err != nil {
-			logger.Warn("Database not ready", "err", err)
-			w.WriteHeader(http.StatusServiceUnavailable)
-			if _, err := w.Write([]byte(`{"status": "not ready"}` + "\n")); err != nil {
-				logger.Error("failed to write ready check response", "err", err)
-			}
-		} else {
-			logger.Info("Database ready", "status", 200)
-			w.WriteHeader(http.StatusOK)
-			if _, err := w.Write([]byte(`{"status": "ready"}` + "\n")); err != nil {
-				logger.Error("failed to write ready check response", "err", err)
-			}
-		}
-	})
+	mux.HandleFunc("/", httpx.NotFound)
 
 	srv := &http.Server{
 		Addr:              cfg.HTTPAddr,
-		Handler:           mux,
+		Handler:           httpx.Chain(mux, httpx.RequestID, httpx.AccessLog(logger), httpx.Recover(logger)),
 		ReadHeaderTimeout: 5 * time.Second,
+		ErrorLog: slog.NewLogLogger(logger.Handler(), slog.LevelWarn),
 		ReadTimeout:       10 * time.Second,
 		WriteTimeout:      15 * time.Second,
 		IdleTimeout:       60 * time.Second,
@@ -131,7 +102,7 @@ func main() {
 	<-ctx.Done()
 	logger.Info("shutting down gracefully")
 
-	shutdownCtx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	shutdownCtx, cancel := context.WithTimeout(context.Background(), cfg.ShutdownTimeout)
 	defer cancel()
 
 	if err := srv.Shutdown(shutdownCtx); err != nil {

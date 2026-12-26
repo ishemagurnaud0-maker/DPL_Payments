@@ -21,9 +21,9 @@ type Config struct {
 func loadConfig(env *config.Env) (Config, error) {
 	c := Config{
 		Env: env.OneOf("APP_ENV", "development", "development", "production"),
-		HTTPAddr: env.String("WALLET_HTTP_ADDR", "8001"),
-		ShutdownTimeout: env.Duration("WALLET_SHUTDOWN_TIMEOUT_DURATION", 10*time.Second),
-		LogLevel: config.Parse(env, "WALLET_LOG_LEVEL", slog.LevelInfo, logging.ParseLevel),
+		HTTPAddr: env.String("WALLETS_HTTP_ADDR", "8081"),
+		ShutdownTimeout: env.Duration("WALLETS_SHUTDOWN_TIMEOUT_DURATION", 10*time.Second),
+		LogLevel: config.Parse(env, "WALLETS_LOG_LEVEL", slog.LevelInfo, logging.ParseLevel),
 		DatabaseURL: env.Required("WALLETS_DATABASE_URL"),
 		DBMaxConns: env.Int("WALLETS_MAX_DB_CONNS", 10),
 	}
