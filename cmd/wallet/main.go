@@ -75,6 +75,10 @@ func main() {
 	})
 
 	mux.HandleFunc("/", httpx.NotFound)
+	mux.HandleFunc("GET /debug/panic", func(w http.ResponseWriter, r *http.Request) {
+		panic("debug: something broke")
+	})
+
 
 	srv := &http.Server{
 		Addr:              cfg.HTTPAddr,
