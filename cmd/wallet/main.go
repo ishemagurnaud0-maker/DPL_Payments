@@ -21,7 +21,7 @@ import (
 	"github.com/ishemagurnaud0-maker/DPL-Payments/internal/platform/postgres"
 )
 
-var version = "dev"
+
 
 func main() {
 	// Loading the environment variables
@@ -37,11 +37,13 @@ func main() {
 		os.Exit(2)
 	}
 
+	app_version := cfg.Env
+
 	// logger 
 
 	logger := logging.New(os.Stdout, logging.Options{
 		Service: "Wallet service",
-		Version: version,
+		Version: app_version,
 		Level: cfg.LogLevel,
 		Format: cfg.LogFormat,
 	})
