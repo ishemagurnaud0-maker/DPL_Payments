@@ -36,7 +36,7 @@ func (e *Env) Get(key string) (string, bool) {
 // Invalid records a problem with a variable
 
 func (e *Env) Invalid(key string, problem string) {
-	e.problems = append(e.problems, key + ": "+ problem )
+	e.problems = append(e.problems, key + ": " + problem )
 }
 
 // Err returns nil when each variable is valid. Otherwise ut returns a single 

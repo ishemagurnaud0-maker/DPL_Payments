@@ -11,7 +11,10 @@ import (
 	"os/signal"
 	"syscall"
 	"time"
+	"io/fs"
+	
 
+	"github.com/joho/godotenv"
 	"github.com/ishemagurnaud0-maker/DPL-Payments/internal/platform/config"
 	"github.com/ishemagurnaud0-maker/DPL-Payments/internal/platform/httpx"
 	"github.com/ishemagurnaud0-maker/DPL-Payments/internal/platform/logging"
@@ -21,7 +24,13 @@ import (
 var version = "dev"
 
 func main() {
-	// loading environment variables
+	// Loading the environment variables
+	if err := godotenv.Load(); err != nil && !errors.Is(err, fs.ErrNotExist) {
+		fmt.Fprintf(os.Stderr, "loading .env: %v", err)
+		os.Exit(1)
+	}
+
+	// loaking up environment variables
 	cfg, err := loadConfig(config.New(os.LookupEnv))
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "wallet service: %v", err)
